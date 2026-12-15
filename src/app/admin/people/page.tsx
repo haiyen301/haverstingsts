@@ -32,6 +32,7 @@ import {
   stsProxyGetWithParams,
   stsProxyPostJson,
 } from "@/shared/api/stsProxyClient";
+import { useHarvestingDataStore } from "@/shared/store/harvestingDataStore";
 
 type PersonType = "staff" | "customer_contact" | "architect" | "other";
 
@@ -377,6 +378,7 @@ export default function AdminPeoplePage() {
       if (!exists) return [...prev, mapped];
       return prev.map((p) => (p.id === mapped.id ? mapped : p));
     });
+    void useHarvestingDataStore.getState().refreshStaffs();
   };
 
   const deletePerson = async (id: string) => {
@@ -385,6 +387,7 @@ export default function AdminPeoplePage() {
         user_id: Number(id),
       });
       setPeople((prev) => prev.filter((p) => p.id !== id));
+      void useHarvestingDataStore.getState().refreshStaffs();
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to delete user.";
@@ -415,6 +418,7 @@ export default function AdminPeoplePage() {
           : p,
       ),
     );
+    void useHarvestingDataStore.getState().refreshStaffs();
   };
 
   return (
@@ -669,6 +673,16 @@ function PeopleSection({
   const handleSave = async () => {
     if (!form.fullName || !form.email) {
       setSaveError(t("errors.fullNameEmailRequired"));
+      return;
+    }
+    if (
+      people.some(
+        (p) =>
+          p.id !== editingId &&
+          p.email.trim().toLowerCase() === form.email.trim().toLowerCase()
+      )
+    ) {
+      setSaveError(t("errors.emailDuplicate"));
       return;
     }
     if (form.hasLogin && !form.isAdmin && !form.roleId) {

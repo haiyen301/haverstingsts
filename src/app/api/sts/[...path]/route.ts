@@ -5,6 +5,19 @@ import { resolveStsBearerFromRequest } from "@/shared/server/stsAuthBearer";
 import { isTrustedSameOriginRequest } from "@/shared/server/csrfOrigin";
 import { fetchWithBaseUrlFallback } from "@/shared/server/stsUpstreamFetch";
 
+function isSafeProxyPath(segments: string[] | undefined): segments is string[] {
+  if (!segments?.length) return false;
+  return segments.every(
+    (seg) =>
+      Boolean(seg) &&
+      seg !== "." &&
+      seg !== ".." &&
+      !seg.includes("..") &&
+      !seg.includes("\\") &&
+      !/[\r\n\0]/.test(seg),
+  );
+}
+
 function upstreamFetchErrorMessage(err: unknown): string {
   const e = err as { cause?: { code?: string; message?: string }; message?: string };
   const code = e?.cause?.code;
@@ -26,9 +39,9 @@ export async function GET(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const { path } = await context.params;
-  if (!path?.length) {
+  if (!isSafeProxyPath(path)) {
     return NextResponse.json(
-      { success: false, message: "Missing path." },
+      { success: false, message: "Invalid path." },
       { status: 400 },
     );
   }
@@ -72,7 +85,9 @@ export async function GET(
       {
         success: false,
         message: upstreamFetchErrorMessage(err),
-        upstreamUrl: upstreamUrls[0],
+        ...(process.env.NODE_ENV === "development"
+          ? { upstreamUrl: upstreamUrls[0] }
+          : {}),
       },
       { status: 502 },
     );
@@ -104,9 +119,9 @@ export async function POST(
   }
 
   const { path } = await context.params;
-  if (!path?.length) {
+  if (!isSafeProxyPath(path)) {
     return NextResponse.json(
-      { success: false, message: "Missing path." },
+      { success: false, message: "Invalid path." },
       { status: 400 },
     );
   }
@@ -155,7 +170,9 @@ export async function POST(
       {
         success: false,
         message: upstreamFetchErrorMessage(err),
-        upstreamUrl: upstreamUrls[0],
+        ...(process.env.NODE_ENV === "development"
+          ? { upstreamUrl: upstreamUrls[0] }
+          : {}),
       },
       { status: 502 },
     );

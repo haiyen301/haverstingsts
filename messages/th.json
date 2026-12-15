@@ -1798,6 +1798,7 @@
     },
     "errors": {
       "fullNameEmailRequired": "Full Name and Email are required.",
+      "emailDuplicate": "อีเมลนี้ถูกลงทะเบียนแล้ว",
       "roleRequired": "Please select a role.",
       "farmRequired": "Please select at least one farm.",
       "passwordMinLength": "Password must be at least 6 characters.",

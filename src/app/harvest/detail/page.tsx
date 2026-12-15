@@ -35,6 +35,7 @@ import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import { effectiveHarvestDateYmd, isValidHarvestDateString } from "@/shared/lib/harvestPlanDates";
 import {
   getActualHarvestEndDateFromRow,
+  getEstimatedDateEndFromRow,
   getGeneralNoteFromRow,
   getShippingDispatchDetailsFromRow,
   getTruckNoteFromRow,
@@ -335,14 +336,27 @@ export default function HarvestDetailPage() {
                       { label: t("farm"), value: String(row.farm_name ?? "—"), Icon: MapPin },
                       { label: t("grass"), value: String(row.grass_name ?? "—"), Icon: Sprout },
                       { label: t("zone"), value: zoneText, Icon: Layers },
-                      { label: t("estDate"), value: displayDate(row.estimated_harvest_date), Icon: Calendar },
+                      {
+                        label: t("estDate"),
+                        value: (() => {
+                          const start = displayDate(row.estimated_harvest_date);
+                          const endYmd = getEstimatedDateEndFromRow(row);
+                          if (!endYmd) return start;
+                          const end = displayDate(endYmd);
+                          return end !== "—" && start !== "—" ? `${start} → ${end}` : start;
+                        })(),
+                        Icon: Calendar,
+                      },
                       { label: t("harvestDate"), value: displayDate(row.actual_harvest_date), Icon: Calendar },
                       { label: t("harvestEndDate"), value: displayDate(getActualHarvestEndDateFromRow(row)), Icon: Calendar },
                       { label: t("deliveryDate"), value: displayDate(row.delivery_harvest_date), Icon: Truck },
+                      { label: tForm("portArrivalDate"), value: displayDate(row.shipment_required_date), Icon: Calendar },
                       { label: t("areaM2"), value: areaSafe > 0 ? areaSafe.toLocaleString() : "—", Icon: Ruler },
                       { label: t("quantity"), value: `${qtySafe.toLocaleString()} ${qtyUom}`, Icon: Weight },
                       { label: t("density"), value: kgPerM2 > 0 ? `${kgPerM2.toFixed(1)} kg/m²` : "—", Icon: Weight },
-                      { label: t("doSo"), value: String(row.do_so_number ?? "—"), Icon: FileText },
+                      { label: t("doSo"), value: String(row.do_so_number ?? "").trim() || "—", Icon: FileText },
+                      { label: tForm("doSoDate"), value: displayDate(row.do_so_date), Icon: Calendar },
+                      { label: tForm("licensePlate"), value: String(row.license_plate ?? "").trim() || "—", Icon: Truck },
                       { label: t("truckNote"), value: getTruckNoteFromRow(row) || "—", Icon: Truck },
                       {
                         label: tForm("shippingDispatchDetails"),

@@ -493,15 +493,14 @@ export function FertilizerUsageTab() {
   }, [referenceHydrated, fetchAllHarvestingReferenceData]);
 
   useEffect(() => {
-    if (!referenceHydrated || staffs.length > 0) return;
-    void fetchStaffOptions()
-      .then((rows) => {
-        if (Array.isArray(rows) && rows.length > 0) {
-          setStaffs(rows as unknown[]);
-        }
-      })
-      .catch(() => {});
-  }, [referenceHydrated, staffs.length, setStaffs]);
+    if (!referenceHydrated) return;
+    void useHarvestingDataStore.getState().refreshStaffs();
+  }, [referenceHydrated]);
+
+  useEffect(() => {
+    if (!dialogOpen) return;
+    void useHarvestingDataStore.getState().refreshStaffs();
+  }, [dialogOpen]);
 
   useEffect(() => {
     void load();

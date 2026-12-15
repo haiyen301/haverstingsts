@@ -7,13 +7,28 @@ import {
   getValidGoogleExportAccessToken,
   isGoogleExportOAuthConfigured,
 } from "@/shared/server/googleExportOAuth";
+import { isTrustedSameOriginRequest } from "@/shared/server/csrfOrigin";
+import { resolveStsBearerFromRequest } from "@/shared/server/stsAuthBearer";
 
 function requestOrigin(req: Request): string {
   return new URL(req.url).origin;
 }
 
-/** Public demo endpoint — no STS login; Google OAuth cookie only. */
+/** Authenticated demo endpoint — requires STS session + Google OAuth cookie. */
 export async function POST(req: Request) {
+  if (!isTrustedSameOriginRequest(req)) {
+    return NextResponse.json(
+      { ok: false, message: "Blocked by CSRF protection (origin mismatch)." },
+      { status: 403 },
+    );
+  }
+  const auth = await resolveStsBearerFromRequest(req);
+  if (!auth?.startsWith("Bearer ")) {
+    return NextResponse.json(
+      { ok: false, message: "Authorization required." },
+      { status: 401 },
+    );
+  }
   const origin = requestOrigin(req);
   const config = getProjectListGoogleSheetConfig(origin);
   if (!isGoogleExportOAuthConfigured(config)) {
@@ -83,6 +98,13 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
+  const auth = await resolveStsBearerFromRequest(req);
+  if (!auth?.startsWith("Bearer ")) {
+    return NextResponse.json(
+      { ok: false, message: "Authorization required." },
+      { status: 401 },
+    );
+  }
   const origin = requestOrigin(req);
   const config = getProjectListGoogleSheetConfig(origin);
   const configured = isGoogleExportOAuthConfigured(config);

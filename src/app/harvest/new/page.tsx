@@ -2725,8 +2725,7 @@ function HarvestInputPageInner() {
         /* Navigation may still carry ?refresh= for project list reload. */
       }
       const nextReturnTarget =
-        editId &&
-        (returnTarget.startsWith("/projects") || returnTarget.startsWith("/harvest"))
+        returnTarget.startsWith("/projects") || returnTarget.startsWith("/harvest")
           ? withRefreshQueryParam(returnTarget)
           : returnTarget;
       router.push(nextReturnTarget);

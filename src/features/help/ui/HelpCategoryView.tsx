@@ -12,6 +12,7 @@ import {
   type HelpCategoryRow,
 } from "@/features/help/api/helpApi";
 import { Card, CardContent } from "@/components/ui/card";
+import { sanitizeHtml } from "@/shared/lib/sanitizeHtml";
 import { TOAST_CONTAINER_TOP_RIGHT } from "@/shared/ui/AppToasts";
 
 export function HelpCategoryView() {
@@ -63,7 +64,7 @@ export function HelpCategoryView() {
         {category.description ? (
           <div
             className="mt-2 text-sm text-muted-foreground prose prose-sm max-w-none dark:prose-invert"
-            dangerouslySetInnerHTML={{ __html: category.description }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(category.description) }}
           />
         ) : null}
       </div>

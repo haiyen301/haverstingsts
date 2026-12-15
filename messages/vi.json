@@ -1924,6 +1924,7 @@
     },
     "errors": {
       "fullNameEmailRequired": "Họ tên và Email là bắt buộc.",
+      "emailDuplicate": "Email này đã được đăng ký.",
       "roleRequired": "Vui lòng chọn vai trò.",
       "farmRequired": "Vui lòng chọn ít nhất một nông trại.",
       "passwordMinLength": "Mật khẩu phải có ít nhất 6 ký tự.",

@@ -171,6 +171,7 @@ export type HarvestingDataState = {
   /** Loads unscoped project list for harvest create/edit only. */
   fetchAllProjectsForHarvest: (force?: boolean) => Promise<void>;
   setStaffs: (staffs: unknown[]) => void;
+  refreshStaffs: () => Promise<void>;
   setCountries: (countries: unknown[]) => void;
   setActiveCountries: (activeCountries: unknown[]) => void;
   setGrasses: (grasses: unknown[]) => void;
@@ -352,6 +353,28 @@ export const useHarvestingDataStore = create<HarvestingDataState>()(
       }
     } catch {
       /* optional: harvest form falls back to role-scoped list */
+    }
+  },
+
+  refreshStaffs: async () => {
+    const refParams: Record<string, string | number | undefined> = {};
+    if (typeof window !== "undefined") {
+      const { getSessionUser } = await import("@/shared/store/authUserStore");
+      const uid = getSessionUser()?.id;
+      if (uid != null && Number.isFinite(Number(uid)) && Number(uid) > 0) {
+        refParams.react_client_user_id = Number(uid);
+      }
+    }
+    try {
+      const rows = await stsProxyGetWithParamsOptional(
+        STS_API_PATHS.staffs,
+        refParams,
+      );
+      if (rows != null) {
+        set({ staffs: asArray(rows) });
+      }
+    } catch {
+      /* keep existing staffs if refresh fails */
     }
   },
 

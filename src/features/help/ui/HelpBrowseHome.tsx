@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { canManageHelpKnowledgeBase } from "@/shared/auth/permissions";
 import { useAuthUserStore } from "@/shared/store/authUserStore";
+import { sanitizeHtml } from "@/shared/lib/sanitizeHtml";
 import { TOAST_CONTAINER_TOP_RIGHT } from "@/shared/ui/AppToasts";
 
 const inputClass =
@@ -127,7 +128,7 @@ export function HelpBrowseHome() {
                   {cat.description ? (
                     <div
                       className="line-clamp-3 text-sm text-muted-foreground prose prose-sm max-w-none dark:prose-invert"
-                      dangerouslySetInnerHTML={{ __html: cat.description }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(cat.description) }}
                     />
                   ) : null}
                   <p className="text-xs font-medium text-primary">

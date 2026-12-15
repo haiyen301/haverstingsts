@@ -50,3 +50,19 @@ logs/
 var/
 
 #src/app/test
+.antigravityignore
+.cursorignore
+# Agent harness & local index (never commit)
+.gitnexus/
+.agents/
+.claude/
+.codex/
+scratch/
+.gitnexusignore
+.agent/
+AGENTS.md
+CLAUDE.md
+test/
+tests/
+playwright.config.ts
+test-results/

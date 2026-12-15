@@ -10,7 +10,7 @@ export function isTrustedSameOriginRequest(req: Request): boolean {
   if (origin) return origin === expectedOrigin;
 
   const referer = req.headers.get("referer")?.trim();
-  if (!referer) return true;
+  if (!referer) return false;
   try {
     return new URL(referer).origin === expectedOrigin;
   } catch {

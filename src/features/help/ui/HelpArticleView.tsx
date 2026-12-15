@@ -12,6 +12,7 @@ import {
   incrementHelpArticleView,
   type HelpArticleRow,
 } from "@/features/help/api/helpApi";
+import { sanitizeHtml } from "@/shared/lib/sanitizeHtml";
 import { TOAST_CONTAINER_TOP_RIGHT } from "@/shared/ui/AppToasts";
 
 import "@/components/tiptap/tiptap.css";
@@ -83,7 +84,7 @@ export function HelpArticleView() {
         </header>
         <div
           className="help-rich-content prose prose-sm max-w-none dark:prose-invert"
-          dangerouslySetInnerHTML={{ __html: article.description ?? "" }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.description) }}
         />
       </article>
       </div>
